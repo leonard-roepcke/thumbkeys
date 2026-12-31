@@ -1,0 +1,18 @@
+{
+  "title": "Thumbkeys",
+  "layout": "New layout",
+  "layoutHint": "Off gives you exactly what is printed on the keys",
+  "strict": "Block old keys",
+  "strictHint": "Backspace, Delete, Enter, arrows, Shift, number row and symbol keys only show their new place",
+  "pinned": "Always show overlay",
+  "pinnedHint": "Tap the top-left Esc to switch it, hold Esc to peek",
+  "failed": "Could not switch keyd. Run system/setup.sh in the plugin folder.",
+  "tooltipOn": "Thumbkeys on",
+  "tooltipStrict": "Thumbkeys on, old keys blocked",
+  "tooltipOff": "Thumbkeys off",
+  "layer.base": "Letters",
+  "layer.shift": "Shift",
+  "layer.editing": "Editing",
+  "layer.numbers": "Numbers",
+  "layer.symbols": "Symbols"
+}

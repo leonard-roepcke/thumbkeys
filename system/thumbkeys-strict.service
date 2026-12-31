@@ -1,0 +1,9 @@
+[Unit]
+Description=Thumbkeys layout with the old keys blocked
+Conflicts=keyd.service
+After=keyd.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/keyd
+BindReadOnlyPaths=/etc/keyd-thumbkeys-strict:/etc/keyd

@@ -1,0 +1,20 @@
+[Unit]
+Description=Publish the active keyd layers for the Thumbkeys overlay
+After=keyd.service thumbkeys-strict.service
+
+[Service]
+Type=simple
+ExecCondition=/usr/bin/systemctl is-active --quiet keyd.service thumbkeys-strict.service
+ExecStart=/usr/local/lib/thumbkeys/thumbkeys-relay.sh
+Restart=always
+RestartSec=500ms
+User=thumbkeys
+SupplementaryGroups=keyd
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+ReadWritePaths=/run/thumbkeys
+
+[Install]
+WantedBy=keyd.service thumbkeys-strict.service

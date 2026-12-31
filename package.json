@@ -1,0 +1,19 @@
+{
+  "name": "thumbkeys",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "format": "prettier --write .",
+    "lint": "prettier --check . && tsc && bash -n install.sh uninstall.sh system/*.sh scripts/*.sh",
+    "test": "node --experimental-strip-types --test tests/*.mts",
+    "test:keyd": "scripts/simulate.sh",
+    "check": "npm run lint && npm test",
+    "prepare": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}

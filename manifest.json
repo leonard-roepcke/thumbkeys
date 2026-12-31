@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "core.thumbkeys",
+  "name": "Thumbkeys",
+  "version": "1.0.0",
+  "author": "leonard-roepcke",
+  "description": "Thumb layers for a ThinkPad keyboard, with switches and a live layout overlay",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "Thumbkeys",
+    "description": "Switch the thumb layout, block the old keys and show the layout",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
