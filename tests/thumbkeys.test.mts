@@ -2,6 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import * as Layout from "../Layout.js"
+import * as Shortcuts from "../Shortcuts.js"
 import * as State from "../State.js"
 import { normalConfig, strictConfig } from "../scripts/generate.mjs"
 
@@ -110,4 +111,50 @@ test("a blocked key reports its new place", () => {
   const view = play([1, "+blocked_backspace"], [2, "-blocked_backspace"])
   assert.equal(view.blockedCount, 1)
   assert.equal(Layout.BLOCKED[view.blocked].place, "Alt + U")
+})
+
+const bind = (mask: number, key: string, description: string, submap = ""): string =>
+  `bindd\n\tmodmask: ${mask}\n\tsubmap: ${submap}\n\tkey: ${key}\n\tkeycode: 0\n\tdescription: ${description}\n\n`
+const BINDS = Shortcuts.parseBinds(
+  bind(64, "SUPER + Z", "Switch to workspace 6") +
+    bind(64, "SUPER + RETURN", "Terminal") +
+    bind(65, "SUPER + SHIFT + RETURN", "Browser") +
+    bind(72, "SUPER + ALT + W", "Close window") +
+    bind(68, "SUPER + CTRL + code:10", "Bar panel 1") +
+    bind(64, "W", "Other mode", "resize")
+)
+const labelOf = (key: string, ...layers: string[]): string | undefined => {
+  const outputs = (Layout.LAYERS as Record<string, Record<string, [string, string]>>)[State.shownLayer(layers)]
+  return Shortcuts.gridRows(Layout.ROWS, outputs, Layout.HOME_MODS, BINDS, layers)
+    .flat()
+    .find((cap) => cap.key === key)?.label
+}
+
+test("shortcuts show only while Super is held", () => {
+  assert.equal(Shortcuts.active(["help", "alt"]), false)
+  assert.equal(Shortcuts.active(["help", "meta"]), true)
+  assert.equal(Shortcuts.title(["alt", "help", "meta"]), "Super + Alt")
+})
+
+test("keys show the action for exactly the held modifiers", () => {
+  assert.equal(labelOf("w", "meta", "alt"), "Close window")
+  assert.equal(labelOf("w", "meta"), "")
+})
+
+test("shortcuts follow the German key positions", () => {
+  assert.equal(labelOf("y", "meta"), "Workspace 6")
+  assert.equal(labelOf("z", "meta"), "")
+})
+
+test("shortcuts resolve through the thumb layers", () => {
+  assert.equal(labelOf("semicolon", "meta", "editing"), "Terminal")
+  assert.equal(labelOf("apostrophe", "meta", "editing"), "Browser")
+  assert.equal(labelOf("a", "meta", "control", "numbers"), "Bar panel 1")
+  assert.equal(labelOf("e", "meta", "symbols"), "")
+})
+
+test("keys outside the letters show their new place when blocked", () => {
+  const enter = (blocked: Record<string, Layout.Blocked>) => Shortcuts.extraCaps(blocked, BINDS, ["meta"]).find((cap) => cap.key === "enter")
+  assert.deepEqual(enter({}), { key: "enter", label: "Terminal", hint: "Enter", active: true })
+  assert.equal(enter(Layout.BLOCKED)?.hint, "Alt + Ö")
 })

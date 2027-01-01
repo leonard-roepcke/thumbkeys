@@ -5,6 +5,7 @@ import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "Shortcuts.js" as Shortcuts
 import "State.js" as State
 
 Panel {
@@ -29,6 +30,7 @@ Panel {
   property var view: State.emptyView()
   property bool eventsLoaded: false
   property string blocked: ""
+  property var binds: ({})
 
   function refresh() {
     if (!statusProc.running && !switchProc.running) statusProc.running = true
@@ -121,6 +123,29 @@ Panel {
   }
 
   Process {
+    id: bindsProc
+    command: ["hyprctl", "binds"]
+    running: true
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.binds = Shortcuts.parseBinds(text)
+    }
+  }
+
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event.name === "configreloaded") bindsTimer.restart()
+    }
+  }
+
+  Timer {
+    id: bindsTimer
+    interval: 300
+    onTriggered: bindsProc.running = true
+  }
+
+  Process {
     id: statusProc
     command: State.statusCommand()
     stdout: StdioCollector {
@@ -152,6 +177,8 @@ Panel {
   Overlay {
     screen: root.barScreen
     strings: root.strings
+    binds: root.binds
+    strict: root.shownMode === "strict"
     layers: root.view.layers
     layoutShown: root.onFocusedScreen && State.overlayVisible(root.shownMode, root.wanted.pinned, root.view.layers)
     blocked: root.shownMode === "strict" ? root.blocked : ""

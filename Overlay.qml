@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "Layout.js" as Layout
+import "Shortcuts.js" as Shortcuts
 import "State.js" as State
 
 PanelWindow {
@@ -14,10 +15,18 @@ PanelWindow {
   property bool layoutShown: false
   property string blocked: ""
   property var strings
+  property var binds: ({})
+  property bool strict: false
 
   readonly property string layer: State.shownLayer(layers)
   readonly property var hint: Layout.BLOCKED[blocked] || null
+  readonly property bool shortcutsShown: Shortcuts.active(layers)
+  readonly property var rows: shortcutsShown
+    ? Shortcuts.gridRows(Layout.ROWS, Layout.LAYERS[layer], Layout.HOME_MODS, binds, layers)
+    : Layout.rowsFor(layer)
   readonly property int keySize: Style.space(40)
+  readonly property int keyWidth: shortcutsShown ? Style.space(84) : keySize
+  readonly property int keyHeight: shortcutsShown ? Style.space(50) : keySize
   readonly property int gap: Style.space(4)
 
   visible: layoutShown || hint !== null
@@ -42,19 +51,19 @@ PanelWindow {
         spacing: overlay.gap
 
         Label {
-          text: overlay.strings.t("layer." + overlay.layer)
+          text: overlay.shortcutsShown ? Shortcuts.title(overlay.layers) : overlay.strings.t("layer." + overlay.layer)
           font.bold: true
           font.pixelSize: Style.font.subtitle
         }
 
         Repeater {
-          model: Layout.rowsFor(overlay.layer)
+          model: overlay.rows
 
           delegate: Row {
             id: keyRow
             required property var modelData
             required property int index
-            leftPadding: Math.round(overlay.keySize * [0, 0.25, 0.75][index])
+            leftPadding: Math.round(overlay.keyWidth * [0, 0.25, 0.75][index])
             spacing: overlay.gap
 
             Repeater {
@@ -70,6 +79,24 @@ PanelWindow {
         }
 
         Row {
+          visible: overlay.shortcutsShown
+          anchors.horizontalCenter: parent.horizontalCenter
+          topPadding: overlay.gap
+          spacing: overlay.gap
+
+          Repeater {
+            model: overlay.shortcutsShown ? Shortcuts.extraCaps(overlay.strict ? Layout.BLOCKED : {}, overlay.binds, overlay.layers) : []
+            delegate: KeyCap {
+              required property var modelData
+              width: Math.round(overlay.keyWidth * 1.4)
+              label: modelData.label
+              hint: modelData.hint
+              dimmed: !modelData.active
+            }
+          }
+        }
+
+        Row {
           anchors.horizontalCenter: parent.horizontalCenter
           topPadding: overlay.gap
           spacing: overlay.gap
@@ -79,6 +106,7 @@ PanelWindow {
             delegate: KeyCap {
               required property var modelData
               width: Math.round(overlay.keySize * 1.7)
+              height: overlay.keySize
               label: modelData.role
               hint: modelData.label
               highlighted: overlay.layers.indexOf(modelData.layer) >= 0
@@ -140,8 +168,8 @@ PanelWindow {
     property string hint: ""
     property bool dimmed: false
     property bool highlighted: false
-    width: overlay.keySize
-    height: overlay.keySize
+    width: overlay.keyWidth
+    height: overlay.keyHeight
     radius: Math.min(Style.cornerRadius, Style.space(6))
     color: Util.alpha(highlighted ? Commons.Color.accent : Commons.Color.popups.text, highlighted ? 0.35 : 0.08)
     opacity: dimmed ? 0.3 : 1
@@ -156,7 +184,7 @@ PanelWindow {
       verticalAlignment: Text.AlignVCenter
       text: cap.label
       font.bold: true
-      font.pixelSize: cap.label.length > 5 ? Style.font.caption : Style.font.subtitle
+      font.pixelSize: overlay.shortcutsShown || cap.label.length > 5 ? Style.font.caption : Style.font.subtitle
       fontSizeMode: Text.Fit
       minimumPixelSize: 7
       wrapMode: Text.WordWrap

@@ -13,12 +13,14 @@ Numbers, symbols, Enter, Backspace and arrows all sit on or next to the home row
 ![Symbols](docs/symbols.png)
 ![Numbers](docs/numbers.png)
 ![Editing](docs/editing.png)
+![Shortcuts](docs/shortcuts.png)
 
 A/Ö, S/L and D/K are Super, Alt and Ctrl when held.
 
 ## Overlay
 
 - **Hold the top-left Esc:** see the layout, then hold a thumb key to see its layer live.
+- **Hold Super while the overlay is shown:** every key shows its Hyprland shortcut. Add Alt, Ctrl, Shift or a thumb key to see those combinations.
 - **Tap the top-left Esc:** keep the overlay on or switch it off.
 - To type Esc, use Caps Lock with the XKB option `caps:escape`.
 
