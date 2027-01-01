@@ -7,7 +7,7 @@ Numbers, symbols, Enter, Backspace and arrows all sit on or next to the home row
 |---|---|
 | Alt | Editing: arrows, Backspace, Delete, Enter |
 | Left button | Numbers, `->` and `::` |
-| Middle button | Shift. A tap applies it to the next key only |
+| Middle button | Shift |
 | Right button or AltGr | Symbols |
 
 ![Symbols](docs/symbols.png)

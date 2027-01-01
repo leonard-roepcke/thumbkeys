@@ -51,7 +51,7 @@ var HOME_MODS = {
 var THUMBS = [
   { key: "leftalt", binding: "layer(editing)", layer: "editing", label: "Alt", role: "Edit" },
   { key: "leftmouse", binding: "layer(numbers)", layer: "numbers", label: "Left", role: "123" },
-  { key: "middlemouse", binding: "oneshot(shift)", layer: "shift", label: "Middle", role: "Shift" },
+  { key: "middlemouse", binding: "layer(shift)", layer: "shift", label: "Middle", role: "Shift" },
   { key: "rightmouse", binding: "layer(symbols)", layer: "symbols", label: "Right", role: "{ } #" },
   { key: "rightalt", binding: "layer(symbols)", layer: "symbols", label: "AltGr", role: "{ } #" }
 ]
